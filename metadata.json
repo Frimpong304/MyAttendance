@@ -1,0 +1,6 @@
+{
+  "name": "UCC Attend",
+  "description": "University of Cape Coast anti-spoof smart attendance PWA with dynamic TOTP QR codes, campus polygon geofencing, hardware device binding, and offline-resilient sync.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,233 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Authorized UCC department administrator entry for RBAC lookup.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Academic identity profile for a UCC student, lecturer, or administrator without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["student", "lecturer", "admin"] },
+        "uccId": { "type": "string", "minLength": 8, "maxLength": 32, "pattern": "^([A-Z]{2,3}/[A-Z]{3,4}/[0-9]{2}/[0-9]{4}|UCC/(STF|ADM)/[0-9]{3,5})$" },
+        "department": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "programme": { "type": "string", "maxLength": 100 },
+        "boundDeviceId": { "type": "string", "minLength": 8, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "deviceLabel": { "type": "string", "maxLength": 80 },
+        "isFlagged": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "uccId", "department", "programme", "boundDeviceId", "deviceLabel", "isFlagged", "createdAt", "updatedAt"]
+    },
+    "UserPrivateContact": {
+      "title": "UserPrivateContact",
+      "description": "Isolated PII contact document readable strictly by the account owner or an admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "osisLinked": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "osisLinked", "updatedAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "University of Cape Coast academic course tracked for semester attendance eligibility.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 5, "maxLength": 16, "pattern": "^[A-Z]{3} [0-9]{3}[A-Z]?$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "lecturerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lecturerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "semester": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "minAttendancePct": { "type": "number" },
+        "totalSessions": { "type": "number" },
+        "enrolledCount": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "title", "department", "lecturerUid", "lecturerName", "semester", "minAttendancePct", "totalSessions", "enrolledCount", "isActive", "createdAt", "updatedAt"]
+    },
+    "Session": {
+      "title": "Session",
+      "description": "Live or completed lecture attendance session with rolling TOTP hash verification and geofencing metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseCode": { "type": "string", "maxLength": 16 },
+        "courseTitle": { "type": "string", "maxLength": 120 },
+        "lecturerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lecturerName": { "type": "string", "maxLength": 100 },
+        "venueId": { "type": "string", "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "venueName": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["active", "ended"] },
+        "totpIntervalSec": { "type": "number" },
+        "currentStep": { "type": "number" },
+        "activeTokenHashes": { "type": "array", "description": "Up to 3 rolling SHA-256 hashes of current/recent TOTP codes." },
+        "activeAlphaHashes": { "type": "array", "description": "Up to 3 rolling SHA-256 hashes of current/recent offline alphanumeric codes." },
+        "geofenceRequired": { "type": "boolean" },
+        "deviceLockRequired": { "type": "boolean" },
+        "attendeeCount": { "type": "number" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "courseId", "courseCode", "courseTitle", "lecturerUid", "lecturerName", "venueId", "venueName", "status", "totpIntervalSec", "currentStep", "activeTokenHashes", "activeAlphaHashes", "geofenceRequired", "deviceLockRequired", "attendeeCount", "startedAt", "updatedAt"]
+    },
+    "SessionSecret": {
+      "title": "SessionSecret",
+      "description": "Lecturer-private TOTP cryptographic secret for a session; never readable by students.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lecturerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "totpSecret": { "type": "string", "minLength": 16, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "lecturerUid", "totpSecret", "createdAt"]
+    },
+    "Checkin": {
+      "title": "Checkin",
+      "description": "Verified student attendance record tied to a specific session, venue geofence check, and bound device.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseCode": { "type": "string", "maxLength": 16 },
+        "lecturerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "uccIndexNumber": { "type": "string", "minLength": 8, "maxLength": 32, "pattern": "^([A-Z]{2,3}/[A-Z]{3,4}/[0-9]{2}/[0-9]{4}|UCC/(STF|ADM)/[0-9]{3,5})$" },
+        "deviceId": { "type": "string", "maxLength": 64 },
+        "checkInMethod": { "type": "string", "enum": ["qr_totp", "alphanumeric", "offline_cached", "manual_override"] },
+        "verifiedStatus": { "type": "string", "enum": ["verified", "pending_offline_verify", "manual"] },
+        "distanceMeters": { "type": "number" },
+        "venueId": { "type": "string", "maxLength": 32 },
+        "withinGeofence": { "type": "boolean" },
+        "mockLocationSuspected": { "type": "boolean" },
+        "overrideReason": { "type": "string", "maxLength": 200 },
+        "offlineSignedAt": { "type": "number" },
+        "offlineCodeEntered": { "type": "string", "maxLength": 24 },
+        "offlineSignature": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sessionId", "courseId", "courseCode", "lecturerUid", "studentUid", "studentName", "uccIndexNumber", "deviceId", "checkInMethod", "verifiedStatus", "distanceMeters", "venueId", "withinGeofence", "mockLocationSuspected", "overrideReason", "offlineSignedAt", "offlineCodeEntered", "offlineSignature", "createdAt", "updatedAt"]
+    },
+    "DeviceBinding": {
+      "title": "DeviceBinding",
+      "description": "Registry binding a hardware device fingerprint ID to a single UCC student account.",
+      "type": "object",
+      "properties": {
+        "deviceId": { "type": "string", "minLength": 8, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUccId": { "type": "string", "maxLength": 32 },
+        "deviceLabel": { "type": "string", "maxLength": 80 },
+        "boundAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deviceId", "ownerUid", "ownerUccId", "deviceLabel", "boundAt", "updatedAt"]
+    },
+    "DeviceChangeRequest": {
+      "title": "DeviceChangeRequest",
+      "description": "Student request to transfer their hardware binding to a replacement phone pending Department Admin review.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "uccIndexNumber": { "type": "string", "maxLength": 32 },
+        "oldDeviceId": { "type": "string", "maxLength": 64 },
+        "newDeviceId": { "type": "string", "minLength": 8, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "newDeviceLabel": { "type": "string", "maxLength": 80 },
+        "reason": { "type": "string", "minLength": 8, "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewedByUid": { "type": "string", "maxLength": 128 },
+        "reviewNote": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentUid", "studentName", "uccIndexNumber", "oldDeviceId", "newDeviceId", "newDeviceLabel", "reason", "status", "reviewedByUid", "reviewNote", "createdAt", "updatedAt"]
+    },
+    "SecurityFlag": {
+      "title": "SecurityFlag",
+      "description": "Anti-spoof audit log recording device collisions, mock-GPS flags, geofence violations, or expired TOTP attempts.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "flagType": { "type": "string", "enum": ["device_collision", "mock_gps", "geofence_breach", "expired_token"] },
+        "sessionId": { "type": "string", "maxLength": 64 },
+        "courseCode": { "type": "string", "maxLength": 16 },
+        "lecturerUid": { "type": "string", "maxLength": 128 },
+        "primaryStudentUid": { "type": "string", "maxLength": 128 },
+        "primaryUccId": { "type": "string", "maxLength": 32 },
+        "secondaryUccId": { "type": "string", "maxLength": 32 },
+        "deviceId": { "type": "string", "maxLength": 64 },
+        "details": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "flagType", "sessionId", "courseCode", "lecturerUid", "primaryStudentUid", "primaryUccId", "secondaryUccId", "deviceId", "details", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Department administrators authorized for role promotions and device-change approvals."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "UCC academic profiles with index number and hardware device binding (no PII)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateContact" },
+      "description": "Isolated PII contact subcollection (email, OSIS SSO status)."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "UCC courses with minimum attendance thresholds and session totals."
+    },
+    "/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/Session" },
+      "description": "Active and historical lecture attendance sessions with rolling TOTP hashes."
+    },
+    "/sessions/{sessionId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/SessionSecret" },
+      "description": "Lecturer-private TOTP secret material isolated from students."
+    },
+    "/checkins/{checkinId}": {
+      "schema": { "$ref": "#/entities/Checkin" },
+      "description": "Student attendance check-in records keyed deterministically by sessionId__studentUid."
+    },
+    "/deviceBindings/{deviceId}": {
+      "schema": { "$ref": "#/entities/DeviceBinding" },
+      "description": "Hardware device fingerprint ownership records for buddy-check-in detection."
+    },
+    "/deviceChangeRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/DeviceChangeRequest" },
+      "description": "Approval queue for students switching to a new smartphone."
+    },
+    "/securityFlags/{flagId}": {
+      "schema": { "$ref": "#/entities/SecurityFlag" },
+      "description": "Anti-spoof audit log for device collisions, mock GPS flags, and geofence breaches."
+    }
+  }
+}
